@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Local Services Finder</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f4f4;
+    transition: 0.3s;
+}
+
+.dark {
+    background: #1e1e1e;
+    color: white;
+}
+
+header {
+    background: #007bff;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+.filters, .form-box {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+input, select {
+    padding: 10px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+.dark .card {
+    background: #333;
+}
+
+button {
+    padding: 8px;
+    border: none;
+    cursor: pointer;
+    margin: 3px;
+    border-radius: 5px;
+}
+
+.call { background: green; color: white; }
+.whatsapp { background: #25D366; color: white; }
+.delete { background: red; color: white; }
+.toggle { background: black; color: white; }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔧 Local Services Finder</h1>
+    <button class="toggle" onclick="toggleDark()">🌙 Toggle Mode</button>
+</header>
+
+<div class="container">
+
+<!-- FILTERS -->
+<div class="filters">
+    <input type="text" id="search" placeholder="Search name...">
+
+    <select id="category">
+        <option value="">All</option>
+        <option>Electrician</option>
+        <option>Plumber</option>
+        <option>Tutor</option>
+    </select>
+
+    <select id="location">
+        <option value="">All Locations</option>
+        <option>Coimbatore</option>
+        <option>Pollachi</option>
+        <option>Mettukattupudur</option>
+    </select>
+
+    <select id="sort">
+        <option value="">Sort</option>
+        <option value="rating">Rating</option>
+        <option value="experience">Experience</option>
+    </select>
+</div>
+
+<!-- ADD SERVICE FORM -->
+<div class="form-box">
+    <input type="text" id="name" placeholder="Name">
+    <input type="text" id="phone" placeholder="Phone">
+    <input type="text" id="exp" placeholder="Experience (years)">
+    
+    <select id="newCategory">
+        <option>Electrician</option>
+        <option>Plumber</option>
+        <option>Tutor</option>
+    </select>
+
+    <select id="newLocation">
+        <option>Coimbatore</option>
+        <option>Pollachi</option>
+        <option>Mettukattupudur</option>
+    </select>
+
+    <button onclick="addService()">➕ Add</button>
+</div>
+
+<!-- RESULTS -->
+<div id="results"></div>
+
+</div>
+
+<script>
+
+// LOAD DATA FROM LOCAL STORAGE
+let services = JSON.parse(localStorage.getItem("services")) || [
+    {name:"Ravi Electrician",category:"Electrician",location:"Coimbatore",phone:"9876543210",experience:5,rating:4.5},
+    {name:"Kumar Plumber",category:"Plumber",location:"Pollachi",phone:"9123456780",experience:8,rating:4.2}
+];
+
+// DISPLAY
+function display(list) {
+    const box = document.getElementById("results");
+    box.innerHTML = "";
+
+    list.forEach((s, index) => {
+        box.innerHTML += `
+        <div class="card">
+            <h3>${s.name}</h3>
+            <p>${s.category} | ${s.location}</p>
+            <p>⭐ ${s.rating} | ${s.experience} yrs</p>
+            <p>${s.phone}</p>
+
+            <button class="call" onclick="call('${s.phone}')">📞 Call</button>
+            <button class="whatsapp" onclick="whatsapp('${s.phone}')">💬 WhatsApp</button>
+            <button class="delete" onclick="deleteService(${index})">❌ Delete</button>
+        </div>
+        `;
+    });
+}
+
+// FILTER
+function filter() {
+    let search = document.getElementById("search").value.toLowerCase();
+    let category = document.getElementById("category").value;
+    let location = document.getElementById("location").value;
+    let sort = document.getElementById("sort").value;
+
+    let filtered = services.filter(s =>
+        s.name.toLowerCase().includes(search) &&
+        (category==="" || s.category===category) &&
+        (location==="" || s.location===location)
+    );
+
+    if(sort==="rating") filtered.sort((a,b)=>b.rating-a.rating);
+    if(sort==="experience") filtered.sort((a,b)=>b.experience-a.experience);
+
+    display(filtered);
+}
+
+// ADD SERVICE
+function addService() {
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let exp = document.getElementById("exp").value;
+
+    if(name==="" || phone==="") {
+        alert("Fill all fields");
+        return;
+    }
+
+    services.push({
+        name,
+        phone,
+        experience: parseInt(exp),
+        rating: (Math.random()*5).toFixed(1),
+        category: document.getElementById("newCategory").value,
+        location: document.getElementById("newLocation").value
+    });
+
+    localStorage.setItem("services", JSON.stringify(services));
+    filter();
+}
+
+// DELETE
+function deleteService(index) {
+    services.splice(index,1);
+    localStorage.setItem("services", JSON.stringify(services));
+    filter();
+}
+
+// CALL
+function call(num) {
+    alert("Calling "+num);
+}
+
+// WHATSAPP
+function whatsapp(num) {
+    window.open("https://wa.me/"+num);
+}
+
+// DARK MODE
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+// EVENTS
+document.getElementById("search").addEventListener("input", filter);
+document.getElementById("category").addEventListener("change", filter);
+document.getElementById("location").addEventListener("change", filter);
+document.getElementById("sort").addEventListener("change", filter);
+
+display(services);
+
+</script>
+
+</body>
+</html>
